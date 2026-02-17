@@ -2,11 +2,15 @@ import { Table } from "react-bootstrap";
 import { useEffect, useState } from "react";
 import { type Pokemon, pokemonService } from "../services/pokemon/pokemon.service.ts";
 
-export function PokemonTable({ refreshTrigger }) {
+interface PokemonTableProps {
+    refreshTrigger: number;
+}
+
+export function PokemonTable({ refreshTrigger }: PokemonTableProps) {
     const [pokemons, setPokemons] = useState<Pokemon[]>([]);
 
     useEffect(() => {
-        pokemonService.getAll().then(setPokemons);
+        void pokemonService.getAll().then(setPokemons);
     }, [refreshTrigger]);
 
     // Fixed: Make this a proper function

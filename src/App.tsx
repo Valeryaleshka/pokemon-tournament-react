@@ -1,26 +1,65 @@
 
-import './App.css'
-import {PokemonTable} from "./components/pokemon-table.tsx";
-import {AddPokemon} from "./components/pokemon-add.tsx";
-import {useCallback, useState} from "react";
+import { Container, Spinner } from 'react-bootstrap';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import './App.css';
+import { useAuth } from './context/auth-context.tsx';
+import { ForgotPasswordPage } from './pages/forgot-password-page.tsx';
+import { LoginPage } from './pages/login-page.tsx';
+import { PokemonPage } from './pages/pokemon-page.tsx';
+import { RegisterPage } from './pages/register-page.tsx';
+import { ResetPasswordPage } from './pages/reset-password-page.tsx';
 
-function App() {
-
-    const [refreshTrigger, setRefreshTrigger] = useState(0);
-
-    // This will be passed to AddPokemonForm
-    const handlePokemonAdded = useCallback(() => {
-        // Increment trigger to cause PokemonTable to refetch
-        setRefreshTrigger(prev => prev + 1);
-    }, []);
-
-
-  return (
-    <>
-        <PokemonTable refreshTrigger={refreshTrigger} />
-        <AddPokemon onPokemonAdded={handlePokemonAdded} />
-    </>
-  )
+function AuthLayout() {
+    return (
+        <Container className="vh-100 d-flex align-items-center justify-content-center">
+            <div className="w-100" style={{ maxWidth: '420px' }}>
+                <Outlet />
+            </div>
+        </Container>
+    );
 }
 
-export default App
+function RequireAuth() {
+    const { isAuthenticated } = useAuth();
+    return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
+}
+
+function PublicOnly() {
+    const { isAuthenticated } = useAuth();
+    return !isAuthenticated ? <Outlet /> : <Navigate to="/pokemons" replace />;
+}
+
+function App() {
+    const { isAuthenticated, isLoading } = useAuth();
+
+    if (isLoading) {
+        return (
+            <Container className="vh-100 d-flex justify-content-center align-items-center">
+                <Spinner animation="border" />
+            </Container>
+        );
+    }
+
+    return (
+        <Routes>
+            <Route path="/" element={<Navigate to={isAuthenticated ? '/pokemons' : '/login'} replace />} />
+
+            <Route element={<PublicOnly />}>
+                <Route element={<AuthLayout />}>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                    <Route path="/reset-password" element={<ResetPasswordPage />} />
+                </Route>
+            </Route>
+
+            <Route element={<RequireAuth />}>
+                <Route path="/pokemons" element={<PokemonPage />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to={isAuthenticated ? '/pokemons' : '/login'} replace />} />
+        </Routes>
+    );
+}
+
+export default App;

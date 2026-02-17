@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { apiClient } from '../api/api-client.ts';
 
 export interface Pokemon {
     id: number;
@@ -8,26 +8,18 @@ export interface Pokemon {
     createdAt: string;
 }
 
-const api = axios.create({
-    baseURL: '/api',
-    headers: {
-        'Content-Type': 'application/json',
-    },
-});
-
 export const pokemonService = {
     getAll: async (): Promise<Pokemon[]> => {
-        const response = await api.get('/' +
-            'pokemon');
+        const response = await apiClient.get('/pokemon');
         return response.data;
     },
 
     add: async (pokemon: Omit<Pokemon, 'id' | 'createdAt'>): Promise<Pokemon> => {
-        const response = await api.post('/pokemon', pokemon);
+        const response = await apiClient.post('/pokemon', pokemon);
         return response.data;
     },
 
     delete: async (id: number): Promise<void> => {
-        await api.delete(`/pokemon/${id}`);
+        await apiClient.delete(`/pokemon/${id}`);
     },
 };
